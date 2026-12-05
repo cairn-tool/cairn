@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import type { Issue } from "../types.js";
 import { extractReferences } from "../refs.js";
-import { parseMarkdown, extractHeadings, type Root } from "../markdown-ast.js";
+import { parseMarkdown, extractAnchors, type Root } from "../markdown-ast.js";
 import { splitLocalTarget, resolveLocalPath } from "../link-target.js";
 import { runtime } from "../runtime.js";
 
@@ -13,7 +13,7 @@ function checkAnchor(
   issues: Issue[],
 ): void {
   const tree = typeof targetContent === "string" ? parseMarkdown(targetContent) : targetContent;
-  const headingSlugs = new Set(extractHeadings(tree).map((h) => h.slug));
+  const headingSlugs = extractAnchors(tree);
 
   if (!headingSlugs.has(anchor)) {
     issues.push({

@@ -1,6 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { parseMarkdown, extractHeadings, extractLinks, slugify } from "../markdown-ast.js";
+import {
+  parseMarkdown,
+  extractHeadings,
+  extractLinks,
+  slugify,
+  EXPLICIT_ID,
+} from "../markdown-ast.js";
 import { findMarkdownFiles } from "../lint.js";
 import { replaceFragment, resolveLocalPath, splitLocalTarget } from "../link-target.js";
 import { outputPath, runtime } from "../runtime.js";
@@ -48,7 +54,10 @@ function headingTextSpan(content: string, line: number): { start: number; end: n
     .reduce((total, value) => total + value.length + 1, 0);
   const raw = lines[line - 1] ?? "";
   const prefix = raw.match(/^(#{1,6}\s+)/)?.[0] ?? "";
-  return { start: startOfLine + prefix.length, end: startOfLine + raw.length };
+  // A trailing `{#id}` stays: the rename changes the text, not the explicit anchor.
+  const id = raw.match(EXPLICIT_ID);
+  const end = id ? (id.index ?? raw.length) : raw.length;
+  return { start: startOfLine + prefix.length, end: startOfLine + end };
 }
 
 export async function renameHeadingAction(
