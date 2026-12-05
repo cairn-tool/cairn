@@ -3,10 +3,10 @@
   "marketplace": "cairn",
   "version": "1.2.0",
   "description": "Cairn's own toolsets, as plugins.",
-  "sourceCommit": "cc42efb2b9fcbc762b30549f5de06db944d2590a",
+  "sourceCommit": "1ca802ec2e495259c225ba3ba72f8e3fddd7b721",
   "generator": {
     "name": "@cairn-tool/cairn",
-    "version": "6.5.0"
+    "version": "6.5.1"
   },
   "targets": {
     "claude-code": {

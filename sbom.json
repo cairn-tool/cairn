@@ -3,7 +3,7 @@
   "specVersion": "1",
   "generator": {
     "name": "@cairn-tool/cairn",
-    "version": "6.5.0"
+    "version": "6.5.1"
   },
   "subject": {
     "name": "cairn",
@@ -3301,7 +3301,7 @@
     {
       "path": "release-manifest.json",
       "type": "config",
-      "sha256": "aea1505d56881ae31dff6741f3896121a40a80c2d9ba9db16d1664f96709af35",
+      "sha256": "e403a87acc3665346ab14fedd238d9d239e2519c514e69909a3d595a293c7605",
       "bytes": 8531,
       "mode": "0644",
       "origin": "portable"
