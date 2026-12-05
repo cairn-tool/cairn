@@ -76,7 +76,12 @@ export function documentSections(document: MarkdownDocument): DocumentSection[] 
 
 /** The shared heading lookup rule: case-insensitive text, or slug. */
 function matches(heading: MdHeading, query: string): boolean {
-  return heading.text.toLowerCase() === query.toLowerCase() || heading.slug === slugify(query);
+  const slug = slugify(query);
+  return (
+    heading.text.toLowerCase() === query.toLowerCase() ||
+    heading.slug === slug ||
+    heading.aliases.includes(slug)
+  );
 }
 
 /** A section located by name, which therefore always has a heading. */

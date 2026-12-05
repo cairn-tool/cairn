@@ -40,8 +40,12 @@ export interface MdLink {
 export interface MdHeading {
   line: number;
   depth: number;
+  /** The displayed text, without a trailing `{#id}`. */
   text: string;
+  /** The explicit `{#id}` when given, else the GitHub slug of the text. */
   slug: string;
+  /** Other anchors that land here: the GitHub slug when an explicit id overrides it. */
+  aliases: string[];
 }
 
 export interface MdCodeBlock {
@@ -234,14 +238,45 @@ export function extractLinks(tree: Root, source?: string): MdLink[] {
   return links;
 }
 
+/** A trailing `{#id}` on a heading line: Folio, GitHub's extended syntax and Pandoc all honor it. */
+export const EXPLICIT_ID = /\s*\{#([^\s{}]+)\}\s*$/;
+
+/** Anchors a document offers: heading ids and aliases, plus HTML `id` and `name` attributes. */
+export function extractAnchors(tree: Root): Set<string> {
+  const anchors = new Set<string>();
+  for (const h of extractHeadings(tree)) {
+    anchors.add(h.slug);
+    for (const a of h.aliases) anchors.add(a);
+  }
+  visit(tree, "html", (node: { value: string }) => {
+    for (const m of node.value.matchAll(
+      /\s(?:id|name)\s*=\s*(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/gi,
+    )) {
+      anchors.add(m[1] ?? m[2] ?? m[3]);
+    }
+  });
+  return anchors;
+}
+
 export function extractHeadings(tree: Root): MdHeading[] {
   const headings: MdHeading[] = [];
   const slugger = new GithubSlugger();
 
   visit(tree, "heading", (node: Heading) => {
     const line = node.position?.start.line ?? 0;
-    const text = extractText(node);
-    headings.push({ line, depth: node.depth, text, slug: slugger.slug(text) });
+    const raw = extractText(node);
+    const explicit = raw.match(EXPLICIT_ID);
+    const text = explicit ? raw.slice(0, explicit.index).trimEnd() : raw;
+    // Always slugged, so duplicate counters advance as on GitHub; under an explicit id it is an alias.
+    const gid = slugger.slug(text);
+    const id = explicit?.[1];
+    headings.push({
+      line,
+      depth: node.depth,
+      text,
+      slug: id ?? gid,
+      aliases: id && id !== gid ? [gid] : [],
+    });
   });
 
   return headings;

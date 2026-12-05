@@ -116,3 +116,40 @@ describe("checkReferences", () => {
     expect(issues).toHaveLength(0);
   });
 });
+
+describe("checkReferences: explicit ids and HTML anchors", () => {
+  const run = (content: string): Issue[] => {
+    const issues: Issue[] = [];
+    checkReferences("/tmp/test.md", content, issues);
+    return issues;
+  };
+
+  it("resolves a link to an explicit heading id", () => {
+    expect(run("# Test\n\n## Title {#btam}\n\n[link](#btam)\n")).toHaveLength(0);
+  });
+
+  it("still resolves the slug of the heading text under an explicit id", () => {
+    expect(run("# Test\n\n## Title {#btam}\n\n[link](#title)\n")).toHaveLength(0);
+  });
+
+  it("reports an id that no heading declares", () => {
+    const issues = run("# Test\n\n## Title {#btam}\n\n[link](#other)\n");
+    expect(issues).toHaveLength(1);
+    expect(issues[0].checker).toBe("ref/anchor");
+  });
+
+  it("resolves a link to an explicit id in another file", () => {
+    fs.writeFileSync(path.join(tmpDir, "ids.md"), "# Ids\n\n## Block {#blk}\n");
+    const issues: Issue[] = [];
+    checkReferences(path.join(tmpDir, "t.md"), "# T\n\n[x](./ids.md#blk)\n", issues);
+    expect(issues).toHaveLength(0);
+  });
+
+  it("resolves HTML id and name anchors", () => {
+    const content =
+      "# Test\n\n<a id=\"one\"></a>\n\n<span name='two'>x</span>\n\n[a](#one) [b](#two) [c](#three)\n";
+    const issues = run(content);
+    expect(issues).toHaveLength(1);
+    expect(issues[0].message).toContain("#three");
+  });
+});
